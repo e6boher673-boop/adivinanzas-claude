@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adivina si puedes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Lato', sans-serif;
+  background: #f5f4f0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+#game {
+  width: 100%;
+  max-width: 480px;
+  background: transparent;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.title {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #1a1a1a;
+  letter-spacing: -0.5px;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: #888;
+  margin-top: 4px;
+}
+
+.score-row {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 1.5rem;
+}
+
+.score-pill {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 0.5px solid #ccc;
+  color: #888;
+  background: #eeede9;
+}
+
+.score-pill span { color: #1a1a1a; }
+
+.riddle-card {
+  background: #fff;
+  border: 0.5px solid #ddd;
+  border-radius: 12px;
+  padding: 2rem 1.5rem 1.5rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.riddle-number {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #aaa;
+  margin-bottom: 1rem;
+}
+
+.riddle-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  line-height: 1.6;
+  color: #1a1a1a;
+  margin-bottom: 1.5rem;
+}
+
+.riddle-emoji {
+  font-size: 40px;
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 1rem;
+}
+
+.option-btn {
+  background: #f0efe9;
+  border: 0.5px solid #ccc;
+  border-radius: 8px;
+  padding: 12px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1a1a;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+  font-family: 'Lato', sans-serif;
+}
+
+.option-btn:hover:not(:disabled) {
+  background: #e5e4de;
+  border-color: #999;
+  transform: scale(0.98);
+}
+
+.option-btn:disabled { cursor: default; }
+.option-btn.correct { background: #EAF3DE; border-color: #639922; color: #3B6D11; }
+.option-btn.wrong   { background: #FCEBEB; border-color: #E24B4A; color: #A32D2D; }
+
+.feedback {
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  min-height: 22px;
+  margin-bottom: 1rem;
+  color: #888;
+}
+
+.feedback.win  { color: #3B6D11; }
+.feedback.lose { color: #A32D2D; }
+
+.hint-btn {
+  background: transparent;
+  border: 0.5px solid #ccc;
+  border-radius: 8px;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #888;
+  cursor: pointer;
+  font-family: 'Lato', sans-serif;
+  display: block;
+  margin: 0 auto 1rem;
+  transition: background 0.15s;
+}
+
+.hint-btn:hover { background: #f0efe9; }
+
+.hint-text {
+  font-size: 13px;
+  color: #888;
+  text-align: center;
+  font-style: italic;
+  margin-bottom: 0.75rem;
+  min-height: 18px;
+}
+
+.next-btn {
+  display: block;
+  width: 100%;
+  background: #1a1a1a;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'Lato', sans-serif;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  margin-top: 0.5rem;
+}
+
+.next-btn:hover { opacity: 0.85; }
+
+.progress-bar-wrap {
+  background: #ddd;
+  border-radius: 999px;
+  height: 4px;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 4px;
+  border-radius: 999px;
+  background: #1a1a1a;
+  transition: width 0.4s ease;
+}
+
+.end-screen { padding: 2rem 1rem; }
+.end-trophy { font-size: 56px; display: block; margin-bottom: 1rem; }
+
+.end-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  color: #1a1a1a;
+  margin-bottom: 0.5rem;
+}
+
+.end-score {
+  font-size: 48px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0.75rem 0;
+}
+
+.end-label {
+  font-size: 13px;
+  color: #888;
+  margin-bottom: 1.5rem;
+}
+
+.restart-btn {
+  background: #1a1a1a;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 32px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'Lato', sans-serif;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.restart-btn:hover { opacity: 0.85; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<script>
+const riddles = [
+  {
+    emoji: "🫐",
+    text: "Soy pequeña y redonda, azul o morada soy, dulce con el postre y en el campo me encontrás. ¿Quién soy?",
+    options: ["Uva", "Mora", "Arándano", "Ciruela"],
+    answer: 2,
+    hint: "Soy muy popular en los smoothies y los muffins."
+  },
+  {
+    emoji: "☁️",
+    text: "No tengo pies y camino. No tengo boca y hablo con truenos. No tengo cuerpo y lloro. ¿Qué soy?",
+    options: ["El viento", "La nube", "La lluvia", "El río"],
+    answer: 1,
+    hint: "Floto en el cielo y puedo ser blanca o gris."
+  },
+  {
+    emoji: "🕯️",
+    text: "Mientras más me comes, más grande soy. Mientras más me usas, más chico me pongo. ¿Quién soy?",
+    options: ["El pastel", "La vela", "El hambre", "El jabón"],
+    answer: 1,
+    hint: "Me enciendo y me derribo poco a poco con la llama."
+  },
+  {
+    emoji: "🗝️",
+    text: "Tengo dientes pero no muerdo. Abro y cierro sin hablar. Me cargas en el bolsillo y soy tu mejor aliado. ¿Qué soy?",
+    options: ["Un peine", "Un cierre", "Una llave", "Un tenedor"],
+    answer: 2,
+    hint: "Sin mí no puedes entrar a tu casa."
+  },
+  {
+    emoji: "📖",
+    text: "Tengo hojas pero no soy árbol. Tengo lomo pero no soy animal. Cuento historias sin abrir la boca. ¿Qué soy?",
+    options: ["Un periódico", "Un libro", "Un cuaderno", "Una revista"],
+    answer: 1,
+    hint: "Puedes encontrarme en una biblioteca."
+  },
+  {
+    emoji: "🌊",
+    text: "Soy grande, salado y azul. Los peces viven en mí. Las olas son mis abrazos. ¿Qué soy?",
+    options: ["Un lago", "Un río", "El mar", "Una piscina"],
+    answer: 2,
+    hint: "Los marineros me cruzan en barco."
+  },
+  {
+    emoji: "👥",
+    text: "Me sigues a donde vas. Aparezco con el sol. Sin luz no existo. Soy tu compañero silencioso. ¿Qué soy?",
+    options: ["Tu reflejo", "Tu sombra", "Tu eco", "Tu amigo"],
+    answer: 1,
+    hint: "Desaparezco cuando está nublado."
+  },
+  {
+    emoji: "⏰",
+    text: "Tengo agujas pero no coso. Tengo números pero no soy calculadora. Todos me miran pero nadie me toca. ¿Qué soy?",
+    options: ["Un termómetro", "Una brújula", "Un reloj", "Una regla"],
+    answer: 2,
+    hint: "Me encuentras en la pared o en la muñeca."
+  }
+];
+
+let current = 0, score = 0, answered = false, shuffled = [];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startGame() {
+  shuffled = shuffle(riddles);
+  current = 0; score = 0; answered = false;
+  render();
+}
+
+function render() {
+  const game = document.getElementById('game');
+  if (current >= shuffled.length) { renderEnd(game); return; }
+  const r = shuffled[current];
+  const progress = (current / shuffled.length) * 100;
+
+  game.innerHTML = `
+    <div class="header">
+      <div class="title">Adivina si puedes</div>
+      <div class="subtitle">Adivinanzas para todos</div>
+    </div>
+    <div class="score-row">
+      <div class="score-pill">Pregunta <span>${current + 1}/${shuffled.length}</span></div>
+      <div class="score-pill">Puntos <span id="score-val">${score}</span></div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" style="width:${progress}%"></div>
+    </div>
+    <div class="riddle-card">
+      <div class="riddle-number">Adivinanza ${current + 1}</div>
+      <span class="riddle-emoji">${r.emoji}</span>
+      <div class="riddle-text">${r.text}</div>
+      <div class="options-grid" id="opts"></div>
+      <div class="hint-text" id="hint-text"></div>
+      <button class="hint-btn" id="hint-btn" onclick="showHint()">Ver pista</button>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="next-btn" style="display:none" onclick="nextRiddle()">
+        ${current + 1 < shuffled.length ? 'Siguiente adivinanza →' : 'Ver resultado'}
+      </button>
+    </div>
+  `;
+
+  const opts = document.getElementById('opts');
+  r.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(i);
+    opts.appendChild(btn);
+  });
+}
+
+function showHint() {
+  if (answered) return;
+  document.getElementById('hint-text').textContent = '💡 ' + shuffled[current].hint;
+  document.getElementById('hint-btn').style.display = 'none';
+}
+
+function checkAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const r = shuffled[current];
+  const btns = document.querySelectorAll('.option-btn');
+  const fb = document.getElementById('feedback');
+
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === r.answer) b.classList.add('correct');
+    else if (i === idx) b.classList.add('wrong');
+  });
+
+  if (idx === r.answer) {
+    score++;
+    document.getElementById('score-val').textContent = score;
+    fb.textContent = '¡Correcto! 🎉';
+    fb.className = 'feedback win';
+  } else {
+    fb.textContent = `Incorrecto. La respuesta era: ${r.options[r.answer]}`;
+    fb.className = 'feedback lose';
+  }
+
+  document.getElementById('next-btn').style.display = 'block';
+  document.getElementById('hint-btn').style.display = 'none';
+}
+
+function nextRiddle() {
+  current++; answered = false; render();
+}
+
+function renderEnd(game) {
+  const pct = Math.round((score / shuffled.length) * 100);
+  let trophy, msg;
+  if (pct === 100)     { trophy = '🏆'; msg = '¡Perfecto! Eres un genio de las adivinanzas.'; }
+  else if (pct >= 70)  { trophy = '🥇'; msg = '¡Excelente! Muy buen resultado.'; }
+  else if (pct >= 50)  { trophy = '🥈'; msg = '¡Bien hecho! Puedes mejorar aún más.'; }
+  else                 { trophy = '📚'; msg = 'Sigue practicando, ¡lo harás mejor!'; }
+
+  game.innerHTML = `
+    <div class="header"><div class="title">Adivina si puedes</div></div>
+    <div class="riddle-card end-screen">
+      <span class="end-trophy">${trophy}</span>
+      <div class="end-title">${msg}</div>
+      <div class="end-score">${score}/${shuffled.length}</div>
+      <div class="end-label">adivinanzas correctas · ${pct}% de aciertos</div>
+      <button class="restart-btn" onclick="startGame()">Jugar de nuevo</button>
+    </div>
+  `;
+}
+
+startGame();
+</script>
+</body>
+</html>
